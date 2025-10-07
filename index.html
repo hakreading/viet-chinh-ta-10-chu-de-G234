@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nghe và Viết: Lớp học và Gia đình</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ec407a; /* Hồng */
+            --primary-dark: #c2185b;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --light-bg: #fce4ec;
+            --text-color: #333;
+            --white-color: #ffffff;
+            --yellow-color: #ffc107;
+            --hint-color: #42a5f5; /* Xanh dương cho nút Gợi ý */
+            /* Màu cho các nút chủ đề */
+            --topic-color-1: #ef5350; /* Đỏ nhạt */
+            --topic-color-2: #42a5f5; /* Xanh dương */
+            --topic-color-3: #66bb6a; /* Xanh lá */
+            --topic-color-4: #ffa726; /* Cam */
+            --topic-color-5: #ab47bc; /* Tím */
+            --topic-color-6: #26c6da; /* Xanh ngọc */
+            --topic-color-7: #ff7043; /* Cam đậm */
+            --topic-color-8: #7e57c2; /* Tím đậm */
+            --topic-color-9: #ffee58; /* Vàng chanh */
+            --topic-color-10: #d4e157; /* Xanh lá nhạt */
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(120deg, #f8bbd0 0%, #ce93d8 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .container {
+            text-align: center;
+            padding: 25px;
+            max-width: 900px;
+            width: 95%;
+            background: var(--white-color);
+            border-radius: 24px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.1), 0 4px 15px rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+            position: relative;
+            z-index: 2;
+        }
+        .game-title {
+            font-size: clamp(1.8em, 5vw, 2.5em);
+            color: var(--primary-color);
+            margin: 0 0 5px;
+            font-weight: 700;
+        }
+        .game-subtitle {
+            font-size: clamp(1.2em, 4vw, 1.5em);
+            margin-bottom: 20px;
+            color: #555;
+            font-weight: 600;
+        }
+        .meaning {
+            font-size: clamp(1.1em, 4.5vw, 1.6em);
+            color: var(--primary-dark);
+            margin: 15px 0;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 30px;
+        }
+        .input-container {
+            margin: 20px 0;
+        }
+        #userInput {
+            font-family: 'Nunito', sans-serif;
+            width: 100%;
+            padding: 15px;
+            font-size: clamp(1.1em, 4vw, 1.5em);
+            border-radius: 12px;
+            border: 3px solid var(--primary-color);
+            box-sizing: border-box;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        #userInput:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(236, 64, 122, 0.3);
+        }
+        #userInput.correct {
+            border-color: var(--success-color);
+            background-color: #e8f5e9;
+        }
+        #userInput.incorrect {
+            border-color: var(--error-color);
+            background-color: #ffebee;
+            animation: shake 0.5s;
+        }
+        #hintContainer {
+            font-size: clamp(1em, 3.5vw, 1.3em);
+            color: #555;
+            margin-top: 10px;
+            font-style: italic;
+            min-height: 25px;
+            transition: opacity 0.3s ease;
+        }
+        .sentence {
+            font-size: clamp(1.1em, 3.8vw, 1.5em);
+            margin-top: 10px;
+            background: var(--light-bg);
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .sentence-word {
+            transition: color 0.1s ease-in-out, transform 0.1s ease-in-out;
+            display: inline-block;
+            margin: 0 2px;
+        }
+        .sentence-word.highlight {
+            color: var(--primary-dark);
+            transform: scale(1.1);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        button {
+            background: var(--primary-color);
+            color: var(--white-color);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: clamp(0.9em, 3.5vw, 1.1em);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        button:hover, button:focus {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            outline: none;
+        }
+        button#resetBtn {
+            background-color: var(--yellow-color);
+            color: var(--text-color);
+        }
+        button#resetBtn:hover {
+            background-color: #ffb300;
+        }
+        button#checkBtn {
+            background-color: var(--success-color);
+        }
+        button#checkBtn:hover {
+            background-color: #388e3c;
+        }
+        button#hintBtn {
+            background-color: var(--hint-color);
+        }
+        button#hintBtn:hover {
+            background-color: #1976d2;
+        }
+        button:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .score {
+            font-size: clamp(1.1em, 4vw, 1.4em);
+            margin-top: 20px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        .message {
+            font-size: clamp(1.1em, 4vw, 1.4em);
+            margin: 15px 0;
+            font-weight: 700;
+            min-height: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .start-screen, .topic-selection-screen, .topic-congrats-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        #startBtn, .topic-btn, .congrats-btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+        }
+        #startBtn { background-color: var(--success-color); }
+        #startBtn:hover { background: #388e3c; }
+        .topic-btn {
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             gap: 10px;
+        }
+        .topic-btn-color-1 { background-color: var(--topic-color-1); }
+        .topic-btn-color-1:hover { background-color: #d32f2f; }
+        .topic-btn-color-2 { background-color: var(--topic-color-2); }
+        .topic-btn-color-2:hover { background-color: #1976d2; }
+        .topic-btn-color-3 { background-color: var(--topic-color-3); }
+        .topic-btn-color-3:hover { background-color: #388e3c; }
+        .topic-btn-color-4 { background-color: var(--topic-color-4); }
+        .topic-btn-color-4:hover { background-color: #f57c00; }
+        .topic-btn-color-5 { background-color: var(--topic-color-5); }
+        .topic-btn-color-5:hover { background-color: #8e24aa; }
+        .topic-btn-color-6 { background-color: var(--topic-color-6); }
+        .topic-btn-color-6:hover { background-color: #00838f; }
+        .topic-btn-color-7 { background-color: var(--topic-color-7); }
+        .topic-btn-color-7:hover { background-color: #e64a19; }
+        .topic-btn-color-8 { background-color: var(--topic-color-8); }
+        .topic-btn-color-8:hover { background-color: #5e35b1; }
+        .topic-btn-color-9 { background-color: var(--topic-color-9); color: var(--text-color); }
+        .topic-btn-color-9:hover { background-color: #fdd835; }
+        .topic-btn-color-10 { background-color: var(--topic-color-10); color: var(--text-color); }
+        .topic-btn-color-10:hover { background-color: #9e9d24; }
+        #playerNameInput {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.2em;
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 2px solid var(--primary-color);
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+        }
+        #playerNameInput:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(236, 64, 122, 0.3);
+        }
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            button { padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworks"></canvas>
+    <div class="container">
+        <div class="game-title">NGHE VÀ VIẾT CHÍNH TẢ</div>
+        <div class="game-subtitle" id="gameSubtitle">(Luyện nghe tiếng Anh)</div>
+        
+        <div class="start-screen" id="startScreen">
+            <input type="text" id="playerNameInput" placeholder="Nhập tên của bạn...">
+            <button id="startBtn">Bắt đầu</button>
+        </div>
+
+        <div class="topic-selection-screen" id="topicSelectionScreen" style="display: none;">
+            <!-- Topic buttons will be generated here -->
+        </div>
+
+        <div class="game-screen" id="gameScreen" style="display: none;">
+            <div class="meaning" id="meaning"></div>
+            <div class="input-container">
+                <input type="text" id="userInput" placeholder="Nhập câu bạn nghe được..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            </div>
+             <div id="hintContainer"></div>
+            <div class="message" id="message"></div>
+            <div class="buttons">
+                <button id="listenAgainBtn">Nghe lại 🔊</button>
+                <button id="hintBtn">Gợi ý 💡</button>
+                <button id="checkBtn">Kiểm tra ✔️</button>
+                <button id="resetBtn">Chọn chủ đề khác 🔄</button>
+            </div>
+            <div class="score" id="score"></div>
+        </div>
+
+        <div class="topic-congrats-screen" id="topicCongratsScreen" style="display: none;">
+            <div class="message" id="congratsMessage" style="color: var(--success-color); font-size: 1.5em; line-height: 1.5;"></div>
+            <button class="congrats-btn" id="playTopicAgainBtn">Chơi lại chủ đề này</button>
+            <button class="congrats-btn" id="chooseAnotherTopicBtn">Chọn chủ đề khác</button>
+        </div>
+    </div>
+
+    <script>
+    const topics = {
+        "Lớp học 🏫": [
+            { en: "This is my book.", vi: "Đây là sách của tôi.", emoji: "📖" },
+            { en: "I sit on a chair.", vi: "Tôi ngồi trên ghế.", emoji: "🪑" },
+            { en: "I have an eraser.", vi: "Tôi có một cục tẩy.", emoji: "✏️" },
+            { en: "This is a pen.", vi: "Đây là một cây bút.", emoji: "🖊️" },
+            { en: "I have a pencil.", vi: "Tôi có một cây bút chì.", emoji: "✍️" },
+            { en: "The table is big.", vi: "Cái bàn to.", emoji: "📏" },
+            { en: "This is my desk.", vi: "Đây là bàn học của tôi.", emoji: "💻" },
+            { en: "The bookcase is full.", vi: "Kệ sách đầy.", emoji: "📚" },
+            { en: "I write in my notebook.", vi: "Tôi viết vào vở.", emoji: "📓" },
+            { en: "This is my ruler.", vi: "Đây là cái thước của tôi.", emoji: "📐" },
+            { en: "The pupil is happy.", vi: "Học sinh vui vẻ.", emoji: "😊" },
+            { en: "The teacher is kind.", vi: "Giáo viên tốt bụng.", emoji: "👩‍🏫" },
+            { en: "This is my bag.", vi: "Đây là cặp của tôi.", emoji: "🎒" },
+            { en: "I see a board.", vi: "Tôi thấy một cái bảng.", emoji: "칠판" },
+            { en: "We write with chalk.", vi: "Chúng tôi viết bằng phấn.", emoji: "🖍️" }
+        ],
+        "Đồ vật 🧸": [
+            { en: "The ball is red.", vi: "Quả bóng màu đỏ.", emoji: "⚽" },
+            { en: "I ride a bicycle.", vi: "Tôi đi xe đạp.", emoji: "🚲" },
+            { en: "This is my camera.", vi: "Đây là máy ảnh của tôi.", emoji: "📷" },
+            { en: "The car is blue.", vi: "Chiếc xe hơi màu xanh.", emoji: "🚗" },
+            { en: "I have a computer.", vi: "Tôi có một cái máy tính.", emoji: "🖥️" },
+            { en: "The cupboard is brown.", vi: "Tủ chén màu nâu.", emoji: "☕" },
+            { en: "The doll is pretty.", vi: "Búp bê xinh xắn.", emoji: "🎎" },
+            { en: "The kite can fly.", vi: "Con diều có thể bay.", emoji: "🪁" },
+            { en: "This is a robot.", vi: "Đây là một con robot.", emoji: "🤖" },
+            { en: "The train is long.", vi: "Tàu hỏa dài.", emoji: "🚂" },
+            { en: "This is my watch.", vi: "Đây là đồng hồ của tôi.", emoji: "⌚" }
+        ],
+        "Gia đình và Tính từ 👨‍👩‍👧‍👦": [
+            { en: "The baby is small.", vi: "Em bé nhỏ.", emoji: "👶" },
+            { en: "My brother is tall.", vi: "Anh trai tôi cao.", emoji: "👦" },
+            { en: "My sister is nice.", vi: "Chị gái tôi tốt bụng.", emoji: "👧" },
+            { en: "My cousin is funny.", vi: "Anh/em họ tôi hài hước.", emoji: "😂" },
+            { en: "My father is strong.", vi: "Bố tôi khỏe.", emoji: "💪" },
+            { en: "My mother is kind.", vi: "Mẹ tôi hiền hậu.", emoji: "💖" },
+            { en: "My grandfather is old.", vi: "Ông tôi già.", emoji: "👴" },
+            { en: "My grandmother is sweet.", vi: "Bà tôi ngọt ngào.", emoji: "👵" },
+            { en: "My uncle is tall.", vi: "Chú/bác tôi cao.", emoji: "👨" },
+            { en: "My aunt is beautiful.", vi: "Cô/dì tôi xinh đẹp.", emoji: "👩" },
+            { en: "The boy is young.", vi: "Cậu bé còn trẻ.", emoji: "👶" },
+            { en: "The man is old.", vi: "Người đàn ông già.", emoji: "👴" },
+            { en: "The girl is beautiful.", vi: "Cô gái xinh đẹp.", emoji: "👩" },
+            { en: "The dog is ugly.", vi: "Con chó xấu xí.", emoji: "🐕" },
+            { en: "The cat is thin.", vi: "Con mèo gầy.", emoji: "🐈" },
+            { en: "The pig is fat.", vi: "Con lợn béo.", emoji: "🐷" },
+            { en: "The house is big.", vi: "Ngôi nhà to.", emoji: "🏠" },
+            { en: "The bag is small.", vi: "Cái cặp nhỏ.", emoji: "🎒" },
+            { en: "The room is clean.", vi: "Căn phòng sạch sẽ.", emoji: "🧹" },
+            { en: "The shirt is dirty.", vi: "Áo sơ mi bẩn.", emoji: "👕" },
+            { en: "The boy is sad.", vi: "Cậu bé buồn.", emoji: "😔" },
+            { en: "The girl is happy.", vi: "Cô gái vui vẻ.", emoji: "😊" },
+            { en: "The ruler is short.", vi: "Cái thước ngắn.", emoji: "📐" },
+            { en: "The rope is long.", vi: "Sợi dây dài.", emoji: "🪢" }
+        ],
+        "Động vật 🐾": [
+            { en: "The bear is big.", vi: "Con gấu to.", emoji: "🐻" },
+            { en: "A bird can fly.", vi: "Một con chim có thể bay.", emoji: "🐦" },
+            { en: "The cat is on the bed.", vi: "Con mèo ở trên giường.", emoji: "🐱" },
+            { en: "A chicken is in the yard.", vi: "Một con gà ở trong sân.", emoji: "🐔" },
+            { en: "The crocodile is green.", vi: "Cá sấu màu xanh lá.", emoji: "🐊" },
+            { en: "A hippo is in the water.", vi: "Một con hà mã ở trong nước.", emoji: "🦛" },
+            { en: "The dog is my pet.", vi: "Con chó là thú cưng của tôi.", emoji: "🐕" },
+            { en: "A dolphin can swim.", vi: "Một con cá heo có thể bơi.", emoji: "🐬" },
+            { en: "The duck is yellow.", vi: "Con vịt màu vàng.", emoji: "🦆" },
+            { en: "The elephant is strong.", vi: "Con voi khỏe.", emoji: "🐘" },
+            { en: "A fish can swim.", vi: "Một con cá có thể bơi.", emoji: "🐟" },
+            { en: "The giraffe is tall.", vi: "Con hươu cao cổ cao.", emoji: "🦒" },
+            { en: "The horse can run.", vi: "Con ngựa có thể chạy.", emoji: "🐎" },
+            { en: "The lion is brave.", vi: "Con sư tử dũng cảm.", emoji: "🦁" },
+            { en: "The monkey climbs.", vi: "Con khỉ trèo cây.", emoji: "🐒" },
+            { en: "The mouse is small.", vi: "Con chuột nhỏ.", emoji: "🐭" },
+            { en: "The snake is long.", vi: "Con rắn dài.", emoji: "🐍" },
+            { en: "The tiger is fast.", vi: "Con hổ nhanh.", emoji: "🐅" }
+        ],
+        "Cơ thể 🧍": [
+            { en: "This is my arm.", vi: "Đây là cánh tay của tôi.", emoji: "💪" },
+            { en: "This is my ear.", vi: "Đây là tai của tôi.", emoji: "👂" },
+            { en: "This is my eye.", vi: "Đây là mắt của tôi.", emoji: "👀" },
+            { en: "This is my face.", vi: "Đây là khuôn mặt của tôi.", emoji: "😊" },
+            { en: "This is my foot.", vi: "Đây là bàn chân của tôi.", emoji: "🦶" },
+            { en: "These are my feet.", vi: "Đây là hai bàn chân của tôi.", emoji: "👣" },
+            { en: "This is my hair.", vi: "Đây là tóc của tôi.", emoji: "👱‍♀️" },
+            { en: "This is my hand.", vi: "Đây là bàn tay của tôi.", emoji: "✋" },
+            { en: "This is my head.", vi: "Đây là cái đầu của tôi.", emoji: "🧑" },
+            { en: "This is my leg.", vi: "Đây là chân của tôi.", emoji: "🦵" },
+            { en: "This is my mouth.", vi: "Đây là miệng của tôi.", emoji: "👄" },
+            { en: "This is my neck.", vi: "Đây là cổ của tôi.", emoji: "🚶" },
+            { en: "This is my nose.", vi: "Đây là mũi của tôi.", emoji: "👃" },
+            { en: "This is my shoulder.", vi: "Đây là vai của tôi.", emoji: "🤷" },
+            { en: "The cat has a tail.", vi: "Con mèo có một cái đuôi.", emoji: "🐈" },
+            { en: "This is my tooth.", vi: "Đây là răng của tôi.", emoji: "🦷" },
+            { en: "These are my teeth.", vi: "Đây là những chiếc răng của tôi.", emoji: "🦷" }
+        ],
+        "Quần áo 👕": [
+            { en: "This is my dress.", vi: "Đây là váy của tôi.", emoji: "👗" },
+            { en: "I wear a hat.", vi: "Tôi đội một cái mũ.", emoji: "👒" },
+            { en: "This is my jacket.", vi: "Đây là áo khoác của tôi.", emoji: "🧥" },
+            { en: "I like my shirt.", vi: "Tôi thích áo sơ mi của tôi.", emoji: "👕" },
+            { en: "These are my shoes.", vi: "Đây là giày của tôi.", emoji: "👟" },
+            { en: "I wear shorts.", vi: "Tôi mặc quần đùi.", emoji: "🩳" },
+            { en: "This is my skirt.", vi: "Đây là cái váy của tôi.", emoji: "👗" },
+            { en: "These are my socks.", vi: "Đây là những chiếc tất của tôi.", emoji: "🧦" },
+            { en: "This is my sweater.", vi: "Đây là áo len của tôi.", emoji: "🧶" },
+            { en: "I wear trousers.", vi: "Tôi mặc quần dài.", emoji: "👖" },
+            { en: "This is my t-shirt.", vi: "Đây là áo phông của tôi.", emoji: "👕" }
+        ],
+        "Giao thông 🚗": [
+            { en: "I see a bike.", vi: "Tôi thấy một chiếc xe đạp.", emoji: "🚲" },
+            { en: "The boat is on the river.", vi: "Con thuyền ở trên sông.", emoji: "⛵" },
+            { en: "I go by bus.", vi: "Tôi đi bằng xe buýt.", emoji: "🚌" },
+            { en: "The helicopter can fly.", vi: "Trực thăng có thể bay.", emoji: "🚁" },
+            { en: "The lorry is big.", vi: "Xe tải lớn.", emoji: "🚚" },
+            { en: "The motorbike is fast.", vi: "Xe máy nhanh.", emoji: "🏍️" },
+            { en: "The plane is in the sky.", vi: "Máy bay ở trên trời.", emoji: "✈️" }
+        ],
+        "Hành động 🏃": [
+            { en: "I can dance.", vi: "Tôi có thể nhảy.", emoji: "💃" },
+            { en: "I can drive a car.", vi: "Tôi có thể lái xe hơi.", emoji: "🚗" },
+            { en: "Birds can fly.", vi: "Loài chim có thể bay.", emoji: "🐦" },
+            { en: "I listen to music.", vi: "Tôi nghe nhạc.", emoji: "🎵" },
+            { en: "They match the cards.", vi: "Họ ghép các thẻ.", emoji: "🃏" },
+            { en: "I play badminton.", vi: "Tôi chơi cầu lông.", emoji: "🏸" },
+            { en: "We play basketball.", vi: "Chúng tôi chơi bóng rổ.", emoji: "🏀" },
+            { en: "They play football.", vi: "Họ chơi bóng đá.", emoji: "⚽" },
+            { en: "I play tennis.", vi: "Tôi chơi tennis.", emoji: "🎾" },
+            { en: "He can play the guitar.", vi: "Anh ấy có thể chơi ghi-ta.", emoji: "🎸" },
+            { en: "She can play the piano.", vi: "Cô ấy có thể chơi piano.", emoji: "🎹" },
+            { en: "I can point at the board.", vi: "Tôi có thể chỉ vào cái bảng.", emoji: "👆" },
+            { en: "I read a book.", vi: "Tôi đọc một quyển sách.", emoji: "📖" },
+            { en: "I can ride a bike.", vi: "Tôi có thể đi xe đạp.", emoji: "🚲" },
+            { en: "I watch TV.", vi: "Tôi xem TV.", emoji: "📺" },
+            { en: "I can say hello.", vi: "Tôi có thể nói xin chào.", emoji: "👋" },
+            { en: "I can sing a song.", vi: "Tôi có thể hát một bài hát.", emoji: "🎤" },
+            { en: "I sit down.", vi: "Tôi ngồi xuống.", emoji: "🪑" },
+            { en: "I stand up.", vi: "Tôi đứng lên.", emoji: "🧍" },
+            { en: "I can swim.", vi: "Tôi có thể bơi.", emoji: "🏊" },
+            { en: "They talk.", vi: "Họ nói chuyện.", emoji: "🗣️" },
+            { en: "We walk to school.", vi: "Chúng tôi đi bộ đến trường.", emoji: "🚶‍♀️" }
+        ],
+        "Ngôi nhà 🏠": [
+            { en: "This is an armchair.", vi: "Đây là một cái ghế bành.", emoji: "🛋️" },
+            { en: "I take a bath.", vi: "Tôi đi tắm.", emoji: "🛁" },
+            { en: "This is the bathroom.", vi: "Đây là phòng tắm.", emoji: "🚽" },
+            { en: "I sleep on a bed.", vi: "Tôi ngủ trên giường.", emoji: "🛌" },
+            { en: "This is my bedroom.", vi: "Đây là phòng ngủ của tôi.", emoji: "🛏️" },
+            { en: "The wardrobe is big.", vi: "Tủ quần áo to.", emoji: "🚪" },
+            { en: "I see a clock.", vi: "Tôi thấy một cái đồng hồ.", emoji: "⏰" },
+            { en: "This is the dining room.", vi: "Đây là phòng ăn.", emoji: "🍽️" },
+            { en: "This is the kitchen.", vi: "Đây là nhà bếp.", emoji: "🍳" },
+            { en: "The lamp is on.", vi: "Cái đèn đang bật.", emoji: "💡" },
+            { en: "This is the living room.", vi: "Đây là phòng khách.", emoji: "🛋️" },
+            { en: "The mat is on the floor.", vi: "Tấm thảm ở trên sàn.", emoji: "🧺" },
+            { en: "I see a mirror.", vi: "Tôi thấy một cái gương.", emoji: "🪞" },
+            { en: "This is my phone.", vi: "Đây là điện thoại của tôi.", emoji: "📱" },
+            { en: "I see a picture.", vi: "Tôi thấy một bức tranh.", emoji: "🖼️" },
+            { en: "This is my room.", vi: "Đây là phòng của tôi.", emoji: "🏡" },
+            { en: "I sit on the sofa.", vi: "Tôi ngồi trên ghế sofa.", emoji: "🛋️" }
+        ],
+        "Đồ ăn 🍔": [
+            { en: "I eat an apple.", vi: "Tôi ăn một quả táo.", emoji: "🍎" },
+            { en: "I like banana.", vi: "Tôi thích chuối.", emoji: "🍌" },
+            { en: "I eat bread.", vi: "Tôi ăn bánh mì.", emoji: "🍞" },
+            { en: "This is a grape.", vi: "Đây là một quả nho.", emoji: "🍇" },
+            { en: "I like watermelon.", vi: "Tôi thích dưa hấu.", emoji: "🍉" },
+            { en: "I eat a hamburger.", vi: "Tôi ăn một cái hamburger.", emoji: "🍔" },
+            { en: "This is a cake.", vi: "Đây là một cái bánh kem.", emoji: "🎂" },
+            { en: "I eat a cookie.", vi: "Tôi ăn một cái bánh quy.", emoji: "🍪" },
+            { en: "I like chocolate.", vi: "Tôi thích sô cô la.", emoji: "🍫" },
+            { en: "I eat ice-cream.", vi: "Tôi ăn kem.", emoji: "🍦" },
+            { en: "I eat an orange.", vi: "Tôi ăn một quả cam.", emoji: "🍊" },
+            { en: "I like pineapple.", vi: "Tôi thích dứa.", emoji: "🍍" },
+            { en: "This is a potato.", vi: "Đây là một củ khoai tây.", emoji: "🥔" },
+            { en: "I like strawberry.", vi: "Tôi thích dâu tây.", emoji: "🍓" },
+            { en: "I eat a tomato.", vi: "Tôi ăn một quả cà chua.", emoji: "🍅" },
+            { en: "This is a flower.", vi: "Đây là một bông hoa.", emoji: "🌸" }
+        ]
+    };
+
+    const elements = {
+        startScreen: document.getElementById('startScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        topicSelectionScreen: document.getElementById('topicSelectionScreen'),
+        topicCongratsScreen: document.getElementById('topicCongratsScreen'),
+        meaning: document.getElementById('meaning'),
+        message: document.getElementById('message'),
+        listenAgainBtn: document.getElementById('listenAgainBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        startBtn: document.getElementById('startBtn'),
+        checkBtn: document.getElementById('checkBtn'),
+        hintBtn: document.getElementById('hintBtn'),
+        hintContainer: document.getElementById('hintContainer'),
+        userInput: document.getElementById('userInput'),
+        playTopicAgainBtn: document.getElementById('playTopicAgainBtn'),
+        chooseAnotherTopicBtn: document.getElementById('chooseAnotherTopicBtn'),
+        score: document.getElementById('score'),
+        canvas: document.getElementById('fireworks'),
+        playerNameInput: document.getElementById('playerNameInput'),
+        congratsMessage: document.getElementById('congratsMessage'),
+        gameSubtitle: document.getElementById('gameSubtitle')
+    };
+
+    let state = {};
+    const isSpeechSupported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+
+    function initializeState() {
+        state = {
+            playerName: state.playerName || '',
+            currentTopic: null,
+            currentTopicKey: null,
+            currentSentences: [],
+            originalSentence: '',
+            score: 0,
+            completedSentences: 0,
+            correctlyAnsweredCount: 0,
+            currentSentenceIndex: 0,
+            isSpeaking: false,
+            animationFrameId: null,
+            mistakeCount: 0,
+            nextSentenceTimeoutId: null
+        };
+    }
+
+    function initializeSpeech() {
+        if (isSpeechSupported && speechSynthesis.getVoices().length === 0) {
+            speechSynthesis.onvoiceschanged = () => console.log("Voices loaded.");
+        }
+    }
+
+    function speak(text, options = {}) {
+        if (typeof options === 'function') {
+            options = { callback: options, spans: [] };
+        }
+        const { callback, rate = 1.0, spans = [] } = options;
+        if (!isSpeechSupported) { if (callback) callback(); return; }
+        
+        if (speechSynthesis.speaking) {
+            speechSynthesis.cancel();
+        }
+
+        state.isSpeaking = true;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = rate;
+
+        let lastHighlightedIndex = -1;
+        utterance.onboundary = (event) => {
+            if (event.name === 'word' && spans.length > 0) {
+                const textUpToBoundary = text.substring(0, event.charIndex);
+                const wordIndex = textUpToBoundary.split(/[\s,.]+/).length - 1;
+                if (wordIndex !== lastHighlightedIndex) {
+                    if (spans[lastHighlightedIndex]) spans[lastHighlightedIndex].classList.remove('highlight');
+                    if (spans[wordIndex]) spans[wordIndex].classList.add('highlight');
+                    lastHighlightedIndex = wordIndex;
+                }
+            }
+        };
+
+        utterance.onend = () => {
+            if (spans.length > 0 && spans[lastHighlightedIndex]) {
+                 spans[lastHighlightedIndex].classList.remove('highlight');
+            }
+            state.isSpeaking = false;
+            if (callback) callback();
+        };
+
+        utterance.onerror = (event) => {
+            if (event.error !== 'interrupted') console.error('SpeechSynthesis Error:', event.error);
+            state.isSpeaking = false;
+            if (callback) callback();
+        };
+
+        setTimeout(() => {
+            speechSynthesis.speak(utterance);
+        }, 100); 
+    }
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function updateScoreDisplay() {
+        elements.score.textContent = `Điểm: ${state.score} | Hoàn thành: ${state.completedSentences}/${state.currentSentences.length}`;
+    }
+
+    function startNewSentence() {
+        if (state.completedSentences >= state.currentSentences.length) {
+            showTopicCongratulations();
+            return;
+        }
+        const currentData = state.currentSentences[state.currentSentenceIndex];
+        state.originalSentence = currentData.en;
+        state.mistakeCount = 0;
+        
+        elements.meaning.innerHTML = `<span>&ldquo;${currentData.vi}&rdquo;</span><span>${currentData.emoji}</span>`;
+        elements.message.innerHTML = '&nbsp;';
+        elements.hintContainer.innerHTML = '';
+        
+        elements.userInput.value = '';
+        elements.userInput.disabled = false;
+        elements.userInput.classList.remove('correct', 'incorrect');
+        elements.userInput.focus();
+        
+        elements.checkBtn.disabled = false;
+        elements.listenAgainBtn.disabled = false;
+        elements.hintBtn.disabled = false;
+        
+        speak(state.originalSentence);
+    }
+
+    function checkAnswer() {
+        const userAnswer = elements.userInput.value.trim();
+        const correctAnswer = state.originalSentence.trim();
+
+        if (userAnswer === correctAnswer) {
+            // Correct Answer Logic
+            elements.userInput.disabled = true;
+            elements.checkBtn.disabled = true;
+            elements.listenAgainBtn.disabled = true;
+            elements.hintBtn.disabled = true;
+            elements.hintContainer.innerHTML = '';
+            
+            elements.userInput.classList.remove('incorrect');
+            elements.userInput.classList.add('correct');
+            elements.message.innerHTML = 'Chính xác! +10 điểm.';
+            elements.message.style.color = 'var(--success-color)';
+            
+            state.score += 10;
+            state.correctlyAnsweredCount++;
+            
+            state.completedSentences++;
+            state.currentSentenceIndex++;
+            updateScoreDisplay();
+
+            state.nextSentenceTimeoutId = setTimeout(startNewSentence, 2000);
+        } else {
+            // Incorrect Answer Logic
+            state.mistakeCount++;
+            elements.userInput.classList.add('incorrect');
+            elements.message.style.color = 'var(--error-color)';
+
+            if (state.mistakeCount < 3) {
+                const triesLeft = 3 - state.mistakeCount;
+                elements.message.innerHTML = `Sai rồi! Bạn còn ${triesLeft} lần thử.`;
+                // Do not disable buttons, allow another try
+                setTimeout(() => {
+                    elements.userInput.classList.remove('incorrect');
+                    elements.userInput.focus();
+                    elements.userInput.select();
+                }, 1000);
+            } else {
+                // Failed 3 times - now disable everything and move on
+                elements.userInput.disabled = true;
+                elements.checkBtn.disabled = true;
+                elements.listenAgainBtn.disabled = true;
+                elements.hintBtn.disabled = true;
+                elements.hintContainer.innerHTML = '';
+
+                const correctAnswerHtml = correctAnswer.split(' ').map(word => `<span class="sentence-word">${word}</span>`).join(' ');
+                elements.message.innerHTML = `Bạn đã sai 3 lần. Không được tính điểm câu này. <br>Đáp án đúng là: <div class="sentence">${correctAnswerHtml}</div>`;
+                
+                const spans = Array.from(elements.message.querySelectorAll('.sentence-word'));
+                speak(correctAnswer, { spans: spans });
+
+                state.completedSentences++;
+                state.currentSentenceIndex++;
+                updateScoreDisplay();
+
+                state.nextSentenceTimeoutId = setTimeout(startNewSentence, 4500);
+            }
+        }
+    }
+
+    function showTopicCongratulations() {
+        elements.gameScreen.style.display = 'none';
+        elements.topicCongratsScreen.style.display = 'flex';
+        elements.congratsMessage.innerHTML = `🎉 Chúc mừng <strong>${state.playerName}</strong>! 🎉<br>Bạn đã hoàn thành chủ đề "${state.currentTopic}".<br>Tổng điểm: <strong>${state.score}</strong><br>Số câu đúng: ${state.correctlyAnsweredCount}/${state.currentSentences.length}`;
+        startFireworks();
+    }
+
+    function cleanUpBeforeNewScreen() {
+        if (state.nextSentenceTimeoutId) clearTimeout(state.nextSentenceTimeoutId);
+        if (isSpeechSupported && speechSynthesis.speaking) {
+            speechSynthesis.cancel();
+        }
+        stopFireworks();
+    }
+
+    function showTopicSelection() {
+        cleanUpBeforeNewScreen();
+        elements.gameScreen.style.display = 'none';
+        elements.topicCongratsScreen.style.display = 'none';
+        elements.startScreen.style.display = 'none';
+        elements.topicSelectionScreen.style.display = 'flex';
+        elements.topicSelectionScreen.innerHTML = '<h2>Chọn một chủ đề để học:</h2>';
+        let colorIndex = 1;
+        for (const topicName in topics) {
+            const topicBtn = document.createElement('button');
+            topicBtn.className = `topic-btn topic-btn-color-${colorIndex}`;
+            topicBtn.innerHTML = `<span>${topicName}</span>`;
+            topicBtn.onclick = () => startTopic(topicName);
+            elements.topicSelectionScreen.appendChild(topicBtn);
+            colorIndex++;
+            if (colorIndex > 10) colorIndex = 1;
+        }
+    }
+
+    function startTopic(topicName) {
+        cleanUpBeforeNewScreen();
+        initializeState();
+        state.playerName = elements.playerNameInput.value.trim();
+        state.currentTopicKey = topicName;
+        state.currentTopic = topicName.replace(/s*\[^\]]*\s*$/, '').trim(); // Remove emoji for display
+        state.currentSentences = shuffle([...topics[topicName]]);
+        
+        elements.gameSubtitle.textContent = `(Chủ đề: ${state.currentTopic})`;
+        updateScoreDisplay();
+        
+        elements.topicSelectionScreen.style.display = 'none';
+        elements.topicCongratsScreen.style.display = 'none';
+        elements.gameScreen.style.display = 'block';
+        
+        startNewSentence();
+    }
+
+    function startGame() {
+        const playerName = elements.playerNameInput.value.trim();
+        if (playerName === "") {
+            alert("Vui lòng nhập tên của bạn để bắt đầu!");
+            return;
+        }
+        state.playerName = playerName;
+        showTopicSelection();
+    }
+    
+    // --- Fireworks ---
+    const ctx = elements.canvas.getContext('2d');
+    let particles = [];
+    function startFireworks() {
+        particles = [];
+        for(let i = 0; i < 5; i++) {
+            setTimeout(() => createExplosion(), Math.random() * 1000);
+        }
+        state.fireworkInterval = setInterval(createExplosion, 500 + Math.random() * 500);
+        animateFireworks();
+    }
+    function createExplosion() {
+        const x = Math.random() * elements.canvas.width;
+        const y = Math.random() * elements.canvas.height / 2;
+        for (let i = 0; i < 50; i++) particles.push(createParticle(x, y));
+    }
+    function createParticle(x, y) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2;
+        return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, color: `hsl(${Math.random() * 360}, 100%, 70%)`, size: Math.random() * 3 + 1, life: 1, fade: 0.02 };
+    }
+    function animateFireworks() {
+        state.animationFrameId = requestAnimationFrame(animateFireworks);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        ctx.fillRect(0, 0, elements.canvas.width, elements.canvas.height);
+        ctx.globalCompositeOperation = 'lighter';
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= p.fade;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `hsla(${p.color.match(/\d+/)[0]}, 100%, 70%, ${p.life})`;
+            ctx.fill();
+        });
+    }
+    function stopFireworks() {
+        if (state.animationFrameId) cancelAnimationFrame(state.animationFrameId);
+        state.animationFrameId = null;
+        if(state.fireworkInterval) clearInterval(state.fireworkInterval);
+        state.fireworkInterval = null;
+        particles = [];
+        ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+    }
+
+    // --- Event Listeners ---
+    elements.startBtn.addEventListener('click', startGame);
+    elements.resetBtn.addEventListener('click', showTopicSelection);
+    elements.playTopicAgainBtn.addEventListener('click', () => {
+        startTopic(state.currentTopicKey);
+    });
+    elements.chooseAnotherTopicBtn.addEventListener('click', showTopicSelection);
+    elements.listenAgainBtn.addEventListener('click', () => {
+        if (state.originalSentence) speak(state.originalSentence);
+    });
+    elements.checkBtn.addEventListener('click', checkAnswer);
+    elements.userInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !elements.checkBtn.disabled) {
+            event.preventDefault();
+            checkAnswer();
+        }
+    });
+    elements.hintBtn.addEventListener('click', () => {
+        elements.hintContainer.textContent = `Gợi ý: ${state.originalSentence}`;
+        elements.hintBtn.disabled = true; 
+    });
+    elements.userInput.addEventListener('focus', () => {
+        elements.hintContainer.textContent = ''; 
+    });
+
+    window.addEventListener('resize', () => {
+        elements.canvas.width = window.innerWidth;
+        elements.canvas.height = window.innerHeight;
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        elements.canvas.width = window.innerWidth;
+        elements.canvas.height = window.innerHeight;
+        initializeState();
+        initializeSpeech();
+    });
+    </script>
+</body>
+</html>
+
+
